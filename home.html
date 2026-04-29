@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Greenfield Academy — Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --primary: #0B3D2E;
+    --primary-light: #145A42;
+    --accent: #C8A951;
+    --accent-light: #E2CB7A;
+    --bg: #F4F1EB;
+    --card: #FFFFFF;
+    --text: #1A1A1A;
+    --muted: #6B6B6B;
+    --border: #D9D3C7;
+    --error: #C0392B;
+    --success: #27AE60;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* ===== LOADING SCREEN ===== */
+  #loading-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  #loading-screen.fade-out {
+    opacity: 0;
+    transform: scale(1.05);
+    pointer-events: none;
+  }
+
+  .loader-bg-pattern {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0.06;
+  }
+
+  .loader-bg-pattern::before {
+    content: '';
+    position: absolute;
+    inset: -50%;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 30px,
+      rgba(200,169,81,0.5) 30px,
+      rgba(200,169,81,0.5) 31px
+    );
+    animation: patternDrift 20s linear infinite;
+  }
+
+  @keyframes patternDrift {
+    to { transform: translate(50px, 50px); }
+  }
+
+  .loader-glow {
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,169,81,0.15) 0%, transparent 70%);
+    animation: glowPulse 3s ease-in-out infinite;
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.3); opacity: 1; }
+  }
+
+  /* School Logo SVG */
+  .school-logo-wrapper {
+    position: relative;
+    z-index: 2;
+    margin-bottom: 40px;
+  }
+
+  .logo-ring {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 3px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    animation: logoEntry 1s ease-out forwards;
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  @keyframes logoEntry {
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .logo-ring::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 1px solid rgba(200,169,81,0.3);
+    animation: ringExpand 2s ease-out 0.5s forwards;
+    opacity: 0;
+  }
+
+  @keyframes ringExpand {
+    0% { opacity: 0; transform: scale(0.8); }
+    50% { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.4); }
+  }
+
+  .logo-icon {
+    font-size: 48px;
+    color: var(--accent);
+    filter: drop-shadow(0 0 20px rgba(200,169,81,0.4));
+  }
+
+  .loader-school-name {
+    position: relative;
+    z-index: 2;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 28px;
+    color: #fff;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    animation: textSlideUp 0.8s ease-out 0.4s forwards;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  .loader-subtitle {
+    position: relative;
+    z-index: 2;
+    font-size: 13px;
+    color: var(--accent-light);
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    margin-top: 8px;
+    animation: textSlideUp 0.8s ease-out 0.6s forwards;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  @keyframes textSlideUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Progress Bar */
+  .loader-progress {
+    position: relative;
+    z-index: 2;
+    width: 200px;
+    height: 2px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    margin-top: 48px;
+    overflow: hidden;
+    animation: textSlideUp 0.8s ease-out 0.8s forwards;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  .loader-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    border-radius: 2px;
+    transition: width 0.1s linear;
+  }
+
+  .loader-status {
+    position: relative;
+    z-index: 2;
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 16px;
+    animation: textSlideUp 0.8s ease-out 1s forwards;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  /* Floating particles in loader */
+  .loader-particle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 50%;
+    opacity: 0;
+    animation: floatParticle 4s ease-in-out infinite;
+  }
+
+  @keyframes floatParticle {
+    0% { opacity: 0; transform: translateY(0) scale(0); }
+    20% { opacity: 0.6; transform: translateY(-30px) scale(1); }
+    80% { opacity: 0.3; transform: translateY(-120px) scale(0.5); }
+    100% { opacity: 0; transform: translateY(-160px) scale(0); }
+  }
+
+  /* ===== MAIN LOGIN SCREEN ===== */
+  #login-screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    opacity: 0;
+    transition: opacity 0.8s ease 0.3s;
+    pointer-events: none;
+  }
+
+  #login-screen.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* Left Panel — Decorative */
+  .login-left {
+    flex: 1;
+    background: var(--primary);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+  }
+
+  .left-bg-pattern {
+    position: absolute;
+    inset: 0;
+    opacity: 0.04;
+    background-image: 
+      repeating-linear-gradient(0deg, transparent, transparent 49px, rgba(200,169,81,0.5) 49px, rgba(200,169,81,0.5) 50px),
+      repeating-linear-gradient(90deg, transparent, transparent 49px, rgba(200,169,81,0.5) 49px, rgba(200,169,81,0.5) 50px);
+  }
+
+  .left-glow-1 {
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,169,81,0.1) 0%, transparent 70%);
+    top: -100px;
+    right: -150px;
+    animation: floatGlow 8s ease-in-out infinite;
+  }
+
+  .left-glow-2 {
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(20,90,66,0.3) 0%, transparent 70%);
+    bottom: -50px;
+    left: -80px;
+    animation: floatGlow 6s ease-in-out infinite reverse;
+  }
+
+  @keyframes floatGlow {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(20px, -20px); }
+  }
+
+  .left-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    max-width: 400px;
+  }
+
+  .left-logo {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 32px;
+  }
+
+  .left-logo i {
+    font-size: 32px;
+    color: var(--accent);
+  }
+
+  .left-title {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 32px;
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  .left-desc {
+    font-size: 15px;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.7;
+    margin-bottom: 48px;
+  }
+
+  .left-stats {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+  }
+
+  .stat-item {
+    text-align: center;
+  }
+
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: var(--accent);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-top: 4px;
+  }
+
+  /* Floating shapes on left */
+  .floating-shape {
+    position: absolute;
+    border: 1px solid rgba(200,169,81,0.15);
+    border-radius: 4px;
+    animation: shapeFloat 12s ease-in-out infinite;
+  }
+
+  .floating-shape:nth-child(1) {
+    width: 60px; height: 60px;
+    top: 15%; left: 10%;
+    transform: rotate(15deg);
+    animation-delay: 0s;
+  }
+
+  .floating-shape:nth-child(2) {
+    width: 40px; height: 40px;
+    bottom: 20%; right: 15%;
+    border-radius: 50%;
+    animation-delay: -4s;
+  }
+
+  .floating-shape:nth-child(3) {
+    width: 80px; height: 80px;
+    top: 60%; left: 5%;
+    transform: rotate(45deg);
+    animation-delay: -8s;
+  }
+
+  @keyframes shapeFloat {
+    0%, 100% { transform: translateY(0) rotate(15deg); opacity: 0.3; }
+    25% { transform: translateY(-15px) rotate(20deg); opacity: 0.6; }
+    50% { transform: translateY(-5px) rotate(10deg); opacity: 0.3; }
+    75% { transform: translateY(-20px) rotate(25deg); opacity: 0.5; }
+  }
+
+  /* Right Panel — Form */
+  .login-right {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    position: relative;
+    overflow-y: auto;
+  }
+
+  .right-bg-accent {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light), var(--accent));
+  }
+
+  .login-form-container {
+    width: 100%;
+    max-width: 420px;
+    animation: formEntry 0.8s ease-out 0.5s forwards;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  @keyframes formEntry {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .form-welcome {
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-weight: 600;
+  }
+
+  .form-heading {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 36px;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.1;
+  }
+
+  .form-subheading {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 40px;
+    line-height: 1.6;
+  }
+
+  .form-group {
+    margin-bottom: 24px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+  }
+
+  .input-wrapper {
+    position: relative;
+  }
+
+  .input-wrapper i {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 16px;
+    transition: color 0.3s ease;
+    pointer-events: none;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 16px 18px 16px 50px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    background: var(--card);
+    outline: none;
+    transition: all 0.3s ease;
+  }
+
+  .form-input::placeholder {
+    color: #B5B0A5;
+  }
+
+  .form-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(11,61,46,0.08);
+  }
+
+  .form-input:focus + i,
+  .form-input:focus ~ i {
+    color: var(--primary);
+  }
+
+  .input-wrapper .input-icon {
+    transition: color 0.3s ease;
+  }
+
+  .form-input.input-error {
+    border-color: var(--error);
+    box-shadow: 0 0 0 4px rgba(192,57,43,0.08);
+  }
+
+  .form-input.input-success {
+    border-color: var(--success);
+  }
+
+  .error-message {
+    display: none;
+    font-size: 12px;
+    color: var(--error);
+    margin-top: 8px;
+    padding-left: 4px;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .error-message.show {
+    display: flex;
+  }
+
+  .error-message i {
+    font-size: 12px;
+  }
+
+  .form-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+    padding-left: 4px;
+  }
+
+  .remember-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+
+  .checkbox-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .custom-checkbox {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s ease;
+    flex-shrink: 0;
+  }
+
+  .custom-checkbox i {
+    font-size: 10px;
+    color: #fff;
+    opacity: 0;
+    transform: scale(0);
+    transition: all 0.25s ease;
+  }
+
+  .checkbox-wrapper input {
+    display: none;
+  }
+
+  .checkbox-wrapper input:checked + .custom-checkbox {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+
+  .checkbox-wrapper input:checked + .custom-checkbox i {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .checkbox-label {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .forgot-link {
+    font-size: 13px;
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s ease;
+  }
+
+  .forgot-link:hover {
+    color: var(--primary-light);
+  }
+
+  /* Submit Button */
+  .submit-btn {
+    width: 100%;
+    padding: 18px;
+    border: none;
+    border-radius: 12px;
+    background: var(--primary);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .submit-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--primary-light), var(--primary));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(11,61,46,0.3);
+  }
+
+  .submit-btn:hover::before {
+    opacity: 1;
+  }
+
+  .submit-btn:active {
+    transform: translateY(0);
+  }
+
+  .submit-btn span {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .submit-btn .btn-text { transition: opacity 0.3s ease; }
+  .submit-btn .btn-loader { 
+    display: none; 
+    position: relative;
+    z-index: 2;
+  }
+
+  .submit-btn.loading .btn-text { display: none; }
+  .submit-btn.loading .btn-loader { display: flex; align-items: center; gap: 10px; }
+
+  .spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 32px 0;
+  }
+
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .divider-text {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* SSO Buttons */
+  .sso-row {
+    display: flex;
+    gap: 12px;
+  }
+
+  .sso-btn {
+    flex: 1;
+    padding: 14px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: var(--card);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    transition: all 0.25s ease;
+  }
+
+  .sso-btn:hover {
+    border-color: var(--primary);
+    background: rgba(11,61,46,0.03);
+    transform: translateY(-1px);
+  }
+
+  .sso-btn i {
+    font-size: 18px;
+  }
+
+  .sso-google i { color: #EA4335; }
+  .sso-microsoft i { color: #00A4EF; }
+
+  /* Footer */
+  .form-footer {
+    text-align: center;
+    margin-top: 36px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .form-footer a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s ease;
+  }
+
+  .form-footer a:hover {
+    color: var(--primary-light);
+  }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    padding: 16px 24px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 2000;
+    transform: translateX(120%);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+  }
+
+  .toast.show {
+    transform: translateX(0);
+  }
+
+  .toast-success {
+    background: var(--success);
+    color: #fff;
+  }
+
+  .toast-error {
+    background: var(--error);
+    color: #fff;
+  }
+
+  /* ===== SUCCESS SCREEN ===== */
+  #success-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+
+  #success-screen.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .success-checkmark {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: var(--success);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 32px;
+    animation: successPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    transform: scale(0);
+  }
+
+  @keyframes successPop {
+    to { transform: scale(1); }
+  }
+
+  .success-checkmark i {
+    font-size: 44px;
+    color: #fff;
+  }
+
+  .success-title {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 28px;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .success-desc {
+    font-size: 15px;
+    color: var(--muted);
+    animation: textSlideUp 0.5s ease-out 0.3s forwards;
+    opacity: 0;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .login-left { display: none; }
+    .login-right { flex: 1; }
+  }
+
+  @media (max-width: 480px) {
+    .login-right { padding: 24px; }
+    .form-heading { font-size: 28px; }
+    .sso-row { flex-direction: column; }
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== LOADING / SPLASH SCREEN ===== -->
+<div id="loading-screen" role="alert" aria-label="Loading school portal">
+  <div class="loader-bg-pattern"></div>
+  <div class="loader-glow"></div>
+
+  <!-- Floating particles -->
+  <div class="loader-particle" style="left:20%;bottom:30%;animation-delay:0s"></div>
+  <div class="loader-particle" style="left:40%;bottom:20%;animation-delay:0.8s"></div>
+  <div class="loader-particle" style="left:60%;bottom:25%;animation-delay:1.6s"></div>
+  <div class="loader-particle" style="left:75%;bottom:35%;animation-delay:2.4s"></div>
+  <div class="loader-particle" style="left:30%;bottom:15%;animation-delay:3.2s"></div>
+  <div class="loader-particle" style="left:55%;bottom:40%;animation-delay:1.2s"></div>
+  <div class="loader-particle" style="left:85%;bottom:20%;animation-delay:2s"></div>
+
+  <div class="school-logo-wrapper">
+    <div class="logo-ring">
+      <i class="fa-solid fa-graduation-cap logo-icon"></i>
+    </div>
+  </div>
+
+  <div class="loader-school-name">Greenfield Academy</div>
+  <div class="loader-subtitle">Student Portal</div>
+
+  <div class="loader-progress">
+    <div class="loader-progress-bar" id="progress-bar"></div>
+  </div>
+  <div class="loader-status" id="loader-status">Initializing</div>
+</div>
+
+<!-- ===== MAIN LOGIN SCREEN ===== -->
+<main id="login-screen">
+  <!-- Left Decorative Panel -->
+  <aside class="login-left" aria-hidden="true">
+    <div class="left-bg-pattern"></div>
+    <div class="left-glow-1"></div>
+    <div class="left-glow-2"></div>
+    <div class="floating-shape"></div>
+    <div class="floating-shape"></div>
+    <div class="floating-shape"></div>
+
+    <div class="left-content">
+      <div class="left-logo">
+        <i class="fa-solid fa-graduation-cap"></i>
+      </div>
+      <h1 class="left-title">Empowering Futures Since 1952</h1>
+      <p class="left-desc">
+        Access your academic records, class schedules, assignments, and campus resources — all in one place.
+      </p>
+      <div class="left-stats">
+        <div class="stat-item">
+          <span class="stat-number">2,400+</span>
+          <span class="stat-label">Students</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">180</span>
+          <span class="stat-label">Faculty</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">96%</span>
+          <span class="stat-label">Graduation</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Form Panel -->
+  <section class="login-right">
+    <div class="right-bg-accent"></div>
+    <div class="login-form-container">
+      <p class="form-welcome">Welcome Back</p>
+      <h2 class="form-heading">Sign In to<br>Your Portal</h2>
+      <p class="form-subheading">Enter your school email address to access your dashboard and learning materials.</p>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="email-input">School Email</label>
+          <div class="input-wrapper">
+            <input 
+              type="email" 
+              id="email-input" 
+              class="form-input" 
+              placeholder="you@greenfield.edu"
+              autocomplete="email"
+              aria-describedby="email-error email-hint"
+            >
+            <i class="fa-solid fa-envelope input-icon"></i>
+          </div>
+          <div class="error-message" id="email-error" role="alert">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span id="email-error-text"></span>
+          </div>
+          <p class="form-hint" id="email-hint">Use your school-issued email address</p>
+        </div>
+
+        <div class="remember-row">
+          <label class="checkbox-wrapper">
+            <input type="checkbox" id="remember-check">
+            <div class="custom-checkbox">
+              <i class="fa-solid fa-check"></i>
+            </div>
+            <span class="checkbox-label">Remember me</span>
+          </label>
+          <a href="#" class="forgot-link" id="forgot-link">Forgot email?</a>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submit-btn">
+          <span class="btn-text">
+            Continue
+            <i class="fa-solid fa-arrow-right"></i>
+          </span>
+          <span class="btn-loader">
+            <div class="spinner"></div>
+            Verifying...
+          </span>
+        </button>
+      </form>
+
+      <div class="divider">
+        <div class="divider-line"></div>
+        <span class="divider-text">or continue with</span>
+        <div class="divider-line"></div>
+      </div>
+
+      <div class="sso-row">
+        <button class="sso-btn sso-google" id="sso-google" aria-label="Sign in with Google">
+          <i class="fa-brands fa-google"></i>
+          Google
+        </button>
+        <button class="sso-btn sso-microsoft" id="sso-microsoft" aria-label="Sign in with Microsoft">
+          <i class="fa-brands fa-microsoft"></i>
+          Microsoft
+        </button>
+      </div>
+
+      <p class="form-footer">
+        New student? <a href="#" id="register-link">Request Access</a>
+      </p>
+    </div>
+  </section>
+</main>
+
+<!-- ===== SUCCESS SCREEN ===== -->
+<div id="success-screen" role="status">
+  <div class="success-checkmark">
+    <i class="fa-solid fa-check"></i>
+  </div>
+  <h2 class="success-title">Welcome Back</h2>
+  <p class="success-desc">Redirecting to your dashboard...</p>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast" role="alert">
+  <i class="fa-solid fa-circle-check" id="toast-icon"></i>
+  <span id="toast-message"></span>
+</div>
+
+<script>
+  // ===== LOADING SCREEN LOGIC =====
+  const loadingScreen = document.getElementById('loading-screen');
+  const loginScreen = document.getElementById('login-screen');
+  const progressBar = document.getElementById('progress-bar');
+  const loaderStatus = document.getElementById('loader-status');
+
+  const statusMessages = [
+    { at: 0, text: 'Initializing' },
+    { at: 20, text: 'Loading modules' },
+    { at: 45, text: 'Verifying credentials' },
+    { at: 70, text: 'Preparing dashboard' },
+    { at: 90, text: 'Almost ready' },
+    { at: 100, text: 'Complete' },
+  ];
+
+  let progress = 0;
+  const loadInterval = setInterval(() => {
+    // Simulate variable-speed loading
+    const increment = Math.random() * 4 + 1;
+    progress = Math.min(100, progress + increment);
+    progressBar.style.width = progress + '%';
+
+    // Update status text
+    const currentStatus = statusMessages
+      .filter(s => s.at <= progress)
+      .pop();
+    if (currentStatus) {
+      loaderStatus.textContent = currentStatus.text;
+    }
+
+    if (progress >= 100) {
+      clearInterval(loadInterval);
+      // Brief pause then transition
+      setTimeout(() => {
+        loadingScreen.classList.add('fade-out');
+        loginScreen.classList.add('visible');
+        // Focus the email input once login screen is visible
+        setTimeout(() => {
+          document.getElementById('email-input').focus();
+        }, 800);
+      }, 400);
+    }
+  }, 60);
+
+  // ===== LOGIN FORM LOGIC =====
+  const form = document.getElementById('login-form');
+  const emailInput = document.getElementById('email-input');
+  const emailError = document.getElementById('email-error');
+  const emailErrorText = document.getElementById('email-error-text');
+  const emailHint = document.getElementById('email-hint');
+  const submitBtn = document.getElementById('submit-btn');
+
+  // Email validation
+  function validateEmail(email) {
+    const trimmed = email.trim();
+    if (!trimmed) return { valid: false, message: 'Please enter your email address' };
+    
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(trimmed)) return { valid: false, message: 'Please enter a valid email address' };
+
+    // Check for school domain (allow any domain but hint about school email)
+    const allowedDomains = ['greenfield.edu', 'student.greenfield.edu', 'mail.greenfield.edu'];
+    const domain = trimmed.split('@')[1]?.toLowerCase();
+    if (!allowedDomains.includes(domain)) {
+      return { valid: false, message: 'Please use your Greenfield Academy email address' };
+    }
+
+    return { valid: true };
+  }
+
+  function showError(message) {
+    emailErrorText.textContent = message;
+    emailError.classList.add('show');
+    emailInput.classList.add('input-error');
+    emailInput.classList.remove('input-success');
+    emailHint.style.display = 'none';
+  }
+
+  function clearError() {
+    emailError.classList.remove('show');
+    emailInput.classList.remove('input-error');
+    emailHint.style.display = 'block';
+  }
+
+  function showSuccess() {
+    clearError();
+    emailInput.classList.add('input-success');
+  }
+
+  // Real-time validation on input
+  emailInput.addEventListener('input', () => {
+    if (emailInput.classList.contains('input-error')) {
+      const result = validateEmail(emailInput.value);
+      if (result.valid) {
+        showSuccess();
+      } else if (emailInput.value.trim().length > 5) {
+        // Keep showing error while typing if previously invalid
+      } else {
+        clearError();
+      }
+    }
+  });
+
+  // Form submit
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const result = validateEmail(emailInput.value);
+    if (!result.valid) {
+      showError(result.message);
+      // Shake animation
+      emailInput.style.animation = 'none';
+      emailInput.offsetHeight; // Trigger reflow
+      emailInput.style.animation = 'shake 0.4s ease';
+      return;
+    }
+
+    showSuccess();
+    submitBtn.classList.add('loading');
+    submitBtn.disabled = true;
+
+    // Simulate server verification
+    await new Promise(resolve => setTimeout(resolve, 2000));
+
+    submitBtn.classList.remove('loading');
+    submitBtn.disabled = false;
+
+    showToast('Verification successful!', 'success');
+
+    // Transition to success screen
+    setTimeout(() => {
+      loginScreen.classList.remove('visible');
+      document.getElementById('success-screen').classList.add('visible');
+    }, 600);
+  });
+
+  // Add shake keyframes dynamically
+  const shakeStyle = document.createElement('style');
+  shakeStyle.textContent = `
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+  `;
+  document.head.appendChild(shakeStyle);
+
+  // ===== TOAST =====
+  function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    const toastIcon = document.getElementById('toast-icon');
+    const toastMessage = document.getElementById('toast-message');
+
+    toast.className = 'toast toast-' + type;
+    toastIcon.className = type === 'success' 
+      ? 'fa-solid fa-circle-check' 
+      : 'fa-solid fa-circle-xmark';
+    toastMessage.textContent = message;
+
+    requestAnimationFrame(() => {
+      toast.classList.add('show');
+    });
+
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, 3500);
+  }
+
+  // ===== SSO BUTTONS =====
+  document.getElementById('sso-google').addEventListener('click', () => {
+    showToast('Google SSO is not available in demo mode', 'error');
+  });
+
+  document.getElementById('sso-microsoft').addEventListener('click', () => {
+    showToast('Microsoft SSO is not available in demo mode', 'error');
+  });
+
+  // ===== FORGOT & REGISTER LINKS =====
+  document.getElementById('forgot-link').addEventListener('click', (e) => {
+    e.preventDefault();
+    showToast('Please contact the IT office for email recovery', 'error');
+  });
+
+  document.getElementById('register-link').addEventListener('click', (e) => {
+    e.preventDefault();
+    showToast('Please visit the admissions office to request access', 'error');
+  });
+
+  // ===== INPUT ICON COLOR ON FOCUS =====
+  emailInput.addEventListener('focus', () => {
+    const icon = emailInput.parentElement.querySelector('.input-icon');
+    if (icon) icon.style.color = 'var(--primary)';
+  });
+
+  emailInput.addEventListener('blur', () => {
+    const icon = emailInput.parentElement.querySelector('.input-icon');
+    if (icon) icon.style.color = 'var(--muted)';
+  });
+</script>
+
+</body>
+</html>

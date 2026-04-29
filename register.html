@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Registration Form</title>
+    <!-- Added Google Fonts for a modern look -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            /* Subtle gradient background */
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2d3436;
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        form {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px 35px;
+            width: 100%;
+            max-width: 420px;
+            margin: auto;
+            border-radius: 20px;
+            /* Modern soft shadow */
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        form:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: 500;
+            color: #444;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"], input[type="email"], input[type="tel"], input[type="password"], select {
+            width: 100%;
+            padding: 12px 15px;
+            margin-top: 8px;
+            border: 2px solid #e1e5ee;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95rem;
+            background-color: #f8f9fa;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        input[type="text"]:focus, input[type="email"]:focus, input[type="tel"]:focus, input[type="password"]:focus, select:focus {
+            border-color: #6c5ce7;
+            background-color: #fff;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.15);
+        }
+
+        p b {
+            display: block;
+            margin-top: 20px;
+            margin-bottom: 5px;
+            color: #2d3436;
+            font-size: 0.95rem;
+        }
+
+        .radio-group {
+            margin-top: 8px;
+            padding: 12px 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 2px solid #e1e5ee;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* Modernized radio buttons using accent-color */
+        input[type="radio"] {
+            accent-color: #6c5ce7;
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+        select {
+            appearance: none; /* Remove default browser select styling */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23444' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: calc(100% - 15px) center;
+            cursor: pointer;
+        }
+
+        input[type="submit"] {
+            width: 100%;
+            background: linear-gradient(to right, #6c5ce7, #a29bfe);
+            color: white;
+            border: none;
+            padding: 14px;
+            margin-top: 30px;
+            cursor: pointer;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.05rem;
+            font-family: 'Poppins', sans-serif;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
+        }
+
+        input[type="submit"]:hover {
+            background: linear-gradient(to right, #5b4cdb, #8c83f7);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.6);
+        }
+
+        input[type="submit"]:active {
+            transform: translateY(1px);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #555;
+            font-size: 0.85rem;
+            font-weight: 300;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>REGISTRATION</h1>
+
+<form action="#" method="POST">
+
+    <label>Full Name 👤:</label>
+    <input type="text" name="name" placeholder="Enter your name" required>
+
+    <label>Email ✉️:</label>
+    <input type="email" name="email" placeholder="Enter your email" required>
+
+    <label>Phone Number 📞:</label>
+    <input type="tel" name="phone" placeholder="Enter phone number"
+           pattern="[0-9]{10,13}" required>
+
+    <label>Password 🔑:</label>
+    <input type="password" name="password" placeholder="Enter password" minlength="6" required>
+
+    <p><b>Select your gender</b></p>
+    <div class="radio-group">
+        <label style="margin:0; font-weight:400;"><input type="radio" name="gender" value="male" required> Male</label>
+        <label style="margin:0; font-weight:400;"><input type="radio" name="gender" value="female"> Female</label>
+    </div>
+
+    <p><b>Select your country</b></p>
+    <select name="country" required>
+        <option value="">--Choose Country--</option>
+        <option value="rwanda">Rwanda</option>
+        <option value="uganda">Uganda</option>
+        <option value="kenya">Kenya</option>
+        <option value="tanzania">Tanzania</option>
+        <option value="burundi">Burundi</option>
+    </select>
+
+    <p><b>Choose Department</b></p>
+    <div class="radio-group">
+        <label style="margin:0; font-weight:400;"><input type="radio" name="department" value="software development" required> Software Development</label>
+        <label style="margin:0; font-weight:400;"><input type="radio" name="department" value="building construction"> Building Construction</label>
+        <label style="margin:0; font-weight:400;"><input type="radio" name="department" value="agriculture"> Agriculture</label>
+        <label style="margin:0; font-weight:400;"><input type="radio" name="department" value="animal health"> Animal Health</label>
+    </div>
+
+    <input type="submit" value="Register">
+
+</form>
+
+<div class="footer">
+    <p>&copy; 2026 EAV Kivumu TSS | developed by kenny</p>
+</div>
+
+</body>
+</html>
